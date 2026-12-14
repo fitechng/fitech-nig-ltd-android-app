@@ -29,10 +29,10 @@ public class MainActivity extends Activity {
     // WordPress.com REST endpoint; the standard wp-json endpoint is used as a fallback.
     private static final String API = "https://public-api.wordpress.com/rest/v1.1/sites/fitechng.wordpress.com/posts/?number=30";
     private static final String FALLBACK_API = SITE + "/wp-json/wp/v2/posts?per_page=30&_embed";
-    private static final int NAVY = Color.rgb(11, 31, 58);
-    private static final int BLUE = Color.rgb(23, 105, 210);
-    private static final int GREEN = Color.rgb(170, 220, 120);
-    private static final int BG = Color.rgb(245, 248, 252);
+    private static final int NAVY = Color.rgb(16, 22, 48);
+    private static final int BLUE = Color.rgb(25, 150, 205);
+    private static final int GREEN = Color.rgb(40, 190, 150);
+    private static final int BG = Color.rgb(20, 27, 55);
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ArrayList<JSONObject> posts = new ArrayList<>();
     private LinearLayout root, content;
@@ -70,101 +70,148 @@ public class MainActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(18, 12, 18, 12);
-        header.setBackgroundColor(Color.WHITE);
+        header.setPadding(18, 15, 18, 12);
+        header.setBackgroundColor(BG);
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.fitech_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(54, 54);
-        logoParams.rightMargin = 12;
-        header.addView(logo, logoParams);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(48, 48);
+        lp.rightMargin = 12;
+        header.addView(logo, lp);
 
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
-        brand.addView(text("FITECH NIG LTD", 19, NAVY, true));
-        TextView tagline = text("Smart Technology. Reliable Solutions.", 11, Color.rgb(68, 133, 83), false);
-        tagline.setPadding(0, 3, 0, 0);
-        brand.addView(tagline);
+        brand.addView(text("FITECH", 22, Color.WHITE, true));
+        brand.addView(text("Connecting Technology, Creating Possibilities", 9, GREEN, false));
         header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
-        root.addView(header);
 
-        LinearLayout nav = new LinearLayout(this);
-        nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setGravity(Gravity.CENTER);
-        nav.setPadding(8, 3, 8, 3);
-        nav.setBackgroundColor(NAVY);
-        navButton(nav, "Home", this::showHome);
-        navButton(nav, "Website", this::showWebsite);
-        navButton(nav, "About", this::showAbout);
-        navButton(nav, "Contact", this::showContact);
-        root.addView(nav, new LinearLayout.LayoutParams(-1, -2));
+        TextView site = text("WEBSITE ↗", 10, Color.WHITE, true);
+        site.setPadding(10, 9, 10, 9);
+        site.setBackground(rounded(Color.rgb(42, 53, 86), 20));
+        site.setOnClickListener(v -> showWebsite());
+        header.addView(site);
+        root.addView(header);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(16, 18, 16, 24);
+        content.setPadding(16, 10, 16, 18);
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        // Polished icon-led bottom navigation, following the supplied app concept.
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setGravity(Gravity.CENTER);
+        nav.setPadding(5, 7, 5, 7);
+        nav.setBackgroundColor(Color.rgb(13, 18, 40));
+        navButton(nav, "⌂\nHome", this::showHome);
+        navButton(nav, "▤\nArticles", this::showArticles);
+        navButton(nav, "▣\nServices", this::showServices);
+        navButton(nav, "◎\nAbout", this::showAbout);
+        navButton(nav, "♙\nContact", this::showContact);
+        root.addView(nav, new LinearLayout.LayoutParams(-1, -2));
     }
 
     private void navButton(LinearLayout bar, String name, Runnable action) {
-        TextView b = text(name, 13, Color.WHITE, true);
+        TextView b = text(name, 10, Color.rgb(190, 202, 222), true);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(8, 13, 8, 13);
+        b.setLineSpacing(3, 1f);
+        b.setPadding(2, 6, 2, 5);
         b.setOnClickListener(v -> action.run());
         bar.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
     }
 
     private void showHome() {
-        frame("Technology articles, ideas and insights");
-        content.addView(text("Explore Fitech Insights", 22, NAVY, true));
-        TextView intro = text("Practical ideas on technology, cybersecurity, artificial intelligence and digital solutions.", 14, Color.DKGRAY, false);
-        intro.setPadding(0, 6, 0, 14);
+        frame("Fitech Insights");
+        TextView searchLabel = text("Discover ideas shaping tomorrow", 23, Color.WHITE, true);
+        content.addView(searchLabel);
+        TextView intro = text("Technology, AI and cybersecurity insights from Fitech Nig Ltd.", 13, Color.rgb(190, 202, 222), false);
+        intro.setPadding(0, 6, 0, 15);
         content.addView(intro);
 
         searchBox = new EditText(this);
         searchBox.setSingleLine(true);
-        searchBox.setHint("Search articles...");
-        searchBox.setPadding(14, 8, 14, 8);
-        searchBox.setBackground(rounded(Color.WHITE, 18));
+        searchBox.setHint("⌕  Search AGI, ASI, blog...");
+        searchBox.setTextColor(Color.WHITE);
+        searchBox.setHintTextColor(Color.rgb(175, 185, 205));
+        searchBox.setPadding(15, 8, 15, 8);
+        searchBox.setBackground(rounded(Color.rgb(42, 51, 81), 25));
         searchBox.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        content.addView(searchBox, new LinearLayout.LayoutParams(-1, 50));
+        content.addView(searchBox, new LinearLayout.LayoutParams(-1, 48));
         searchBox.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int st, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) { renderPosts(); }
             public void afterTextChanged(android.text.Editable e) {}
         });
 
-        LinearLayout filters = new LinearLayout(this);
-        filters.setOrientation(LinearLayout.HORIZONTAL);
-        filters.setPadding(0, 12, 0, 12);
-        String[] topics = {"All", "AI", "Cybersecurity", "Technology"};
-        for (String topic : topics) {
-            TextView chip = text(topic, 12, NAVY, true);
-            chip.setGravity(Gravity.CENTER);
-            chip.setPadding(13, 9, 13, 9);
-            chip.setBackground(rounded(topic.equals(activeFilter) ? GREEN : Color.WHITE, 30));
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
-            cp.rightMargin = 7;
-            chip.setOnClickListener(v -> { activeFilter = topic; showHome(); });
-            filters.addView(chip, cp);
-        }
-        content.addView(filters);
+        TextView featuredLabel = text("Featured", 19, Color.WHITE, true);
+        featuredLabel.setPadding(0, 22, 0, 10);
+        content.addView(featuredLabel);
+        if (!posts.isEmpty()) addFeaturedCard(posts.get(0));
 
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(text("Latest articles", 18, NAVY, true), new LinearLayout.LayoutParams(0, -2, 1));
-        TextView refresh = text("↻ Refresh", 13, BLUE, true);
+        row.setPadding(0, 20, 0, 10);
+        row.addView(text("Latest articles", 18, Color.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView refresh = text("↻ Refresh", 12, GREEN, true);
         refresh.setOnClickListener(v -> loadPosts());
         row.addView(refresh);
         content.addView(row);
 
-        loadingMessage = text(posts.isEmpty() ? "Connecting to Fitech Blog…" : "", 14, Color.DKGRAY, false);
-        loadingMessage.setPadding(0, 16, 0, 10);
+        loadingMessage = text(posts.isEmpty() ? "Loading Fitech articles…" : "", 13, Color.rgb(190, 202, 222), false);
+        loadingMessage.setPadding(0, 10, 0, 10);
         content.addView(loadingMessage);
         if (posts.isEmpty()) loadPosts(); else renderPosts();
+    }
+
+    private void showArticles() {
+        showHome();
+    }
+
+    private void addFeaturedCard(JSONObject post) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(0, 0, 0, 12);
+        card.setBackground(rounded(Color.rgb(35, 43, 72), 18));
+        card.setClipToOutline(true);
+        String imageUrl = post.optString("imageUrl", "");
+        if (!imageUrl.isEmpty()) {
+            ImageView image = new ImageView(this);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            card.addView(image, new LinearLayout.LayoutParams(-1, 175));
+            loadImage(imageUrl, image);
+        }
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.setPadding(14, 12, 14, 4);
+        TextView tag = text("FEATURED", 10, GREEN, true);
+        details.addView(tag);
+        details.addView(text(plain(post.optString("titleText", "Featured article")), 18, Color.WHITE, true));
+        TextView excerpt = text(plain(post.optString("excerptText", "")), 12, Color.rgb(205, 213, 228), false);
+        excerpt.setMaxLines(3);
+        excerpt.setPadding(0, 7, 0, 8);
+        details.addView(excerpt);
+        details.addView(text("READ ARTICLE  →", 11, GREEN, true));
+        card.addView(details);
+        card.setOnClickListener(v -> openArticle(post.optString("articleUrl", SITE)));
+        content.addView(card, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private void loadImage(String address, ImageView target) {
+        worker.execute(() -> {
+            try {
+                java.net.URL url = new java.net.URL(address);
+                java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(12000);
+                android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(connection.getInputStream());
+                connection.disconnect();
+                if (bitmap != null) runOnUiThread(() -> target.setImageBitmap(bitmap));
+            } catch (Exception ignored) {}
+        });
     }
 
     private String request(String address) throws Exception {
@@ -264,11 +311,13 @@ public class MainActivity extends Activity {
     private void renderPosts() {
         if (content == null || loadingMessage == null) return;
         content.removeView(loadingMessage);
-        int firstCard = 5;
+        int firstCard = posts.isEmpty() ? 4 : 5;
         while (content.getChildCount() > firstCard) content.removeViewAt(firstCard);
         String query = searchBox == null ? "" : searchBox.getText().toString().trim().toLowerCase(Locale.ROOT);
         int shown = 0;
-        for (JSONObject post : posts) {
+        for (int i = 0; i < posts.size(); i++) {
+            JSONObject post = posts.get(i);
+            if (i == 0 && query.isEmpty() && activeFilter.equals("All")) continue;
             String title = post.optString("titleText", "Untitled article");
             String excerpt = post.optString("excerptText", "");
             String category = post.optString("categoryText", "");
@@ -278,8 +327,12 @@ public class MainActivity extends Activity {
             addPostCard(post, title, excerpt);
             shown++;
         }
-        if (shown == 0) {
-            TextView empty = text(posts.isEmpty() ? "No published posts were returned. Please use Refresh to retry." : "No matching articles. Try another search or category.", 14, Color.DKGRAY, false);
+        if (shown == 0 && posts.isEmpty()) {
+            TextView empty = text("No articles are available right now. Pull Refresh to try again.", 13, Color.rgb(190, 202, 222), false);
+            empty.setPadding(0, 18, 0, 10);
+            content.addView(empty);
+        } else if (shown == 0) {
+            TextView empty = text("No matching articles. Try another search.", 13, Color.rgb(190, 202, 222), false);
             empty.setPadding(0, 18, 0, 10);
             content.addView(empty);
         }
@@ -296,27 +349,33 @@ public class MainActivity extends Activity {
 
     private void addPostCard(JSONObject post, String title, String excerpt) {
         LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(16, 15, 16, 15);
-        card.setBackground(rounded(Color.WHITE, 18));
-        card.setElevation(2);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setPadding(12, 12, 12, 12);
+        card.setBackground(rounded(Color.rgb(35, 43, 72), 16));
+        card.setClipToOutline(true);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.bottomMargin = 12;
-        String date = post.optString("dateText", "");
-        if (date.length() >= 10) date = date.substring(0, 10);
-        if (!date.isEmpty()) {
-            TextView dateView = text(date, 11, BLUE, true);
-            dateView.setPadding(0, 0, 0, 6);
-            card.addView(dateView);
+        params.bottomMargin = 11;
+        String imageUrl = post.optString("imageUrl", "");
+        if (!imageUrl.isEmpty()) {
+            ImageView image = new ImageView(this);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            card.addView(image, new LinearLayout.LayoutParams(104, 92));
+            loadImage(imageUrl, image);
         }
-        TextView heading = text(plain(title), 17, NAVY, true);
-        TextView summary = text(plain(excerpt), 13, Color.DKGRAY, false);
-        summary.setMaxLines(4);
-        summary.setPadding(0, 8, 0, 10);
-        TextView read = text("READ ARTICLE  →", 12, BLUE, true);
-        card.addView(heading);
-        if (!excerpt.trim().isEmpty()) card.addView(summary);
-        card.addView(read);
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.setPadding(imageUrl.isEmpty() ? 0 : 12, 0, 0, 0);
+        TextView date = text(post.optString("dateText", "").length() >= 10 ? post.optString("dateText").substring(0,10) : "", 10, GREEN, true);
+        details.addView(date);
+        TextView heading = text(plain(title), 15, Color.WHITE, true);
+        heading.setMaxLines(3);
+        details.addView(heading);
+        TextView summary = text(plain(excerpt), 11, Color.rgb(195, 205, 222), false);
+        summary.setMaxLines(2);
+        summary.setPadding(0, 5, 0, 5);
+        if (!excerpt.trim().isEmpty()) details.addView(summary);
+        details.addView(text("READ ARTICLE  →", 10, GREEN, true));
+        card.addView(details, new LinearLayout.LayoutParams(0, -2, 1));
         card.setOnClickListener(v -> openArticle(post.optString("articleUrl", SITE)));
         content.addView(card, params);
     }
@@ -342,6 +401,43 @@ public class MainActivity extends Activity {
         WebView web = createWebView();
         content.addView(web, new LinearLayout.LayoutParams(-1, 700));
         web.loadUrl(SITE);
+    }
+
+    private void showServices() {
+        frame("Services");
+        content.addView(text("What We Offer", 25, Color.WHITE, true));
+        TextView intro = text("End-to-end technology solutions for businesses and organisations.", 13, Color.rgb(185, 201, 224), false);
+        intro.setPadding(0, 6, 0, 18);
+        content.addView(intro);
+        String[][] items = {
+            {"▣", "Web Design", "Modern, responsive websites and digital platforms built for growth."},
+            {"◉", "AI Solutions", "Practical AI integration, automation and data-driven solutions."},
+            {"▤", "Networking", "Reliable network infrastructure, Wi-Fi and connectivity."},
+            {"◈", "CCTV & Security", "Security installations and smart surveillance solutions."}
+        };
+        for (String[] item : items) {
+            LinearLayout card = new LinearLayout(this);
+            card.setGravity(Gravity.CENTER_VERTICAL);
+            card.setPadding(15, 15, 15, 15);
+            card.setBackground(rounded(Color.rgb(244, 247, 252), 16));
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
+            cp.bottomMargin = 12;
+            TextView icon = text(item[0], 24, BLUE, true);
+            icon.setGravity(Gravity.CENTER);
+            icon.setBackground(rounded(Color.rgb(218, 241, 240), 40));
+            card.addView(icon, new LinearLayout.LayoutParams(52, 52));
+            LinearLayout words = new LinearLayout(this);
+            words.setOrientation(LinearLayout.VERTICAL);
+            words.setPadding(13, 0, 0, 0);
+            words.addView(text(item[1], 16, NAVY, true));
+            words.addView(text(item[2], 12, Color.DKGRAY, false));
+            card.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+            content.addView(card, cp);
+        }
+        Button quote = new Button(this);
+        quote.setText("Request a consultation  →");
+        quote.setOnClickListener(v -> showContact());
+        content.addView(quote);
     }
 
     private void showAbout() {
