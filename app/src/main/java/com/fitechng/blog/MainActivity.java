@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     posts.clear();
                     posts.addAll(loadedPosts);
-                    if (loadingMessage != null) renderPosts();
+                    if (loadingMessage != null) showHome();
                 });
             } catch (Exception ex) {
                 runOnUiThread(() -> {
@@ -311,7 +311,7 @@ public class MainActivity extends Activity {
     private void renderPosts() {
         if (content == null || loadingMessage == null) return;
         content.removeView(loadingMessage);
-        int firstCard = posts.isEmpty() ? 4 : 5;
+        int firstCard = posts.isEmpty() ? 5 : 6;
         while (content.getChildCount() > firstCard) content.removeViewAt(firstCard);
         String query = searchBox == null ? "" : searchBox.getText().toString().trim().toLowerCase(Locale.ROOT);
         int shown = 0;
