@@ -68,47 +68,51 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.VERTICAL);
-        header.setGravity(Gravity.CENTER_HORIZONTAL);
-        header.setPadding(20, 17, 20, 17);
-        header.setBackgroundColor(NAVY);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(18, 12, 18, 12);
+        header.setBackgroundColor(Color.WHITE);
+
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.fitech_logo);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(64, 64);
-        logoParams.gravity = Gravity.CENTER_HORIZONTAL;
-        logoParams.bottomMargin = 8;
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(54, 54);
+        logoParams.rightMargin = 12;
         header.addView(logo, logoParams);
-        header.addView(text("FITECH NIG LTD", 21, Color.WHITE, true));
-        TextView tagline = text("Smart Technology. Reliable Solutions. Better Business.", 11, GREEN, false);
-        tagline.setPadding(0, 4, 0, 0);
-        header.addView(tagline);
-        TextView sub = text(subtitle, 13, Color.WHITE, false);
-        sub.setPadding(0, 9, 0, 0);
-        header.addView(sub);
+
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(LinearLayout.VERTICAL);
+        brand.addView(text("FITECH NIG LTD", 19, NAVY, true));
+        TextView tagline = text("Smart Technology. Reliable Solutions.", 11, Color.rgb(68, 133, 83), false);
+        tagline.setPadding(0, 3, 0, 0);
+        brand.addView(tagline);
+        header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(header);
 
-        ScrollView scroll = new ScrollView(this);
-        content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(16, 16, 16, 20);
-        scroll.addView(content);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
         LinearLayout nav = new LinearLayout(this);
-        nav.setBackgroundColor(Color.WHITE);
-        nav.setElevation(8);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setGravity(Gravity.CENTER);
+        nav.setPadding(8, 3, 8, 3);
+        nav.setBackgroundColor(NAVY);
         navButton(nav, "Home", this::showHome);
         navButton(nav, "Website", this::showWebsite);
         navButton(nav, "About", this::showAbout);
         navButton(nav, "Contact", this::showContact);
-        root.addView(nav);
+        root.addView(nav, new LinearLayout.LayoutParams(-1, -2));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(16, 18, 16, 24);
+        scroll.addView(content);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
     }
 
     private void navButton(LinearLayout bar, String name, Runnable action) {
-        TextView b = text(name, 12, BLUE, true);
+        TextView b = text(name, 13, Color.WHITE, true);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(3, 16, 3, 16);
+        b.setPadding(8, 13, 8, 13);
         b.setOnClickListener(v -> action.run());
         bar.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
     }
