@@ -241,9 +241,10 @@ public class MainActivity extends Activity {
                     body = request(FALLBACK_API);
                     fresh = parsePosts(body);
                 }
+                final ArrayList<JSONObject> loadedPosts = fresh;
                 runOnUiThread(() -> {
                     posts.clear();
-                    posts.addAll(fresh);
+                    posts.addAll(loadedPosts);
                     if (loadingMessage != null) renderPosts();
                 });
             } catch (Exception ex) {
