@@ -26,7 +26,9 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final String SITE = "https://fitechng.wordpress.com";
-    private static final String API = SITE + "/wp-json/wp/v2/posts?per_page=30&_embed";
+    // WordPress.com REST endpoint; the standard wp-json endpoint is used as a fallback.
+    private static final String API = "https://public-api.wordpress.com/rest/v1.1/sites/fitechng.wordpress.com/posts/?number=30";
+    private static final String FALLBACK_API = SITE + "/wp-json/wp/v2/posts?per_page=30&_embed";
     private static final int NAVY = Color.rgb(11, 31, 58);
     private static final int BLUE = Color.rgb(23, 105, 210);
     private static final int GREEN = Color.rgb(170, 220, 120);
@@ -114,7 +116,7 @@ public class MainActivity extends Activity {
     private void showHome() {
         frame("Technology articles, ideas and insights");
         content.addView(text("Explore Fitech Insights", 22, NAVY, true));
-        TextView intro = text("Read practical ideas on technology, cybersecurity, artificial intelligence and digital solutions.", 14, Color.DKGRAY, false);
+        TextView intro = text("Practical ideas on technology, cybersecurity, artificial intelligence and digital solutions.", 14, Color.DKGRAY, false);
         intro.setPadding(0, 6, 0, 14);
         content.addView(intro);
 
@@ -151,36 +153,94 @@ public class MainActivity extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.addView(text("Latest articles", 18, NAVY, true), new LinearLayout.LayoutParams(0, -2, 1));
         TextView refresh = text("↻ Refresh", 13, BLUE, true);
-        refresh.setOnClickListener(v -> loadPosts(true));
+        refresh.setOnClickListener(v -> loadPosts());
         row.addView(refresh);
         content.addView(row);
 
-        loadingMessage = text("Loading articles from WordPress…", 14, Color.DKGRAY, false);
+        loadingMessage = text(posts.isEmpty() ? "Connecting to Fitech Blog…" : "", 14, Color.DKGRAY, false);
         loadingMessage.setPadding(0, 16, 0, 10);
         content.addView(loadingMessage);
-        if (posts.isEmpty()) loadPosts(false); else renderPosts();
+        if (posts.isEmpty()) loadPosts(); else renderPosts();
     }
 
-    private void loadPosts(boolean force) {
-        if (loadingMessage != null) loadingMessage.setText("Loading articles from WordPress…");
+    private String request(String address) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
+        try {
+            c.setRequestMethod("GET");
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(20000);
+            c.setRequestProperty("Accept", "application/json");
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) FitechBlog/1.1");
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+            StringBuilder body = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) body.append(line);
+            reader.close();
+            return body.toString();
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private ArrayList<JSONObject> parsePosts(String body) throws Exception {
+        ArrayList<JSONObject> result = new ArrayList<>();
+        Object rootJson = new org.json.JSONTokener(body).nextValue();
+        JSONArray list;
+        boolean wpCom = false;
+        if (rootJson instanceof JSONArray) {
+            list = (JSONArray) rootJson;
+        } else {
+            JSONObject object = (JSONObject) rootJson;
+            list = object.optJSONArray("posts");
+            wpCom = true;
+            if (list == null) throw new Exception("WordPress response did not contain posts");
+        }
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject raw = list.getJSONObject(i);
+            JSONObject post = new JSONObject();
+            if (wpCom) {
+                post.put("titleText", raw.optString("title", "Untitled article"));
+                post.put("excerptText", raw.optString("excerpt", ""));
+                post.put("articleUrl", raw.optString("URL", SITE));
+                post.put("dateText", raw.optString("date", ""));
+                post.put("imageUrl", raw.optString("featured_image", ""));
+                JSONObject cats = raw.optJSONObject("categories");
+                String categoryNames = cats == null ? "" : cats.toString();
+                post.put("categoryText", categoryNames);
+            } else {
+                post.put("titleText", clean(raw.optJSONObject("title"), "rendered"));
+                post.put("excerptText", clean(raw.optJSONObject("excerpt"), "rendered"));
+                post.put("articleUrl", raw.optString("link", SITE));
+                post.put("dateText", raw.optString("date", ""));
+                JSONObject embedded = raw.optJSONObject("_embedded");
+                String image = "";
+                if (embedded != null) {
+                    JSONArray media = embedded.optJSONArray("wp:featuredmedia");
+                    if (media != null && media.length() > 0) image = media.getJSONObject(0).optString("source_url", "");
+                }
+                post.put("imageUrl", image);
+                post.put("categoryText", raw.optString("categories", ""));
+            }
+            result.add(post);
+        }
+        return result;
+    }
+
+    private void loadPosts() {
+        if (loadingMessage != null) loadingMessage.setText("Connecting to Fitech Blog…");
         worker.execute(() -> {
-            HttpURLConnection connection = null;
             try {
-                connection = (HttpURLConnection) new URL(API).openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(15000);
-                connection.setRequestProperty("User-Agent", "FitechBlogAndroid/1.0");
-                int code = connection.getResponseCode();
-                if (code < 200 || code >= 300) throw new Exception("WordPress returned HTTP " + code);
-                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"));
-                StringBuilder body = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) body.append(line);
-                reader.close();
-                JSONArray array = new JSONArray(body.toString());
-                ArrayList<JSONObject> fresh = new ArrayList<>();
-                for (int i = 0; i < array.length(); i++) fresh.add(array.getJSONObject(i));
+                String body;
+                ArrayList<JSONObject> fresh;
+                try {
+                    body = request(API);
+                    fresh = parsePosts(body);
+                } catch (Exception firstError) {
+                    body = request(FALLBACK_API);
+                    fresh = parsePosts(body);
+                }
                 runOnUiThread(() -> {
                     posts.clear();
                     posts.addAll(fresh);
@@ -188,10 +248,10 @@ public class MainActivity extends Activity {
                 });
             } catch (Exception ex) {
                 runOnUiThread(() -> {
-                    if (loadingMessage != null) loadingMessage.setText("We couldn't load the articles. Please check your internet connection or use the Website tab.");
+                    if (loadingMessage != null) {
+                        loadingMessage.setText("We couldn't connect to the blog right now. Tap Refresh to try again, or open Website.");
+                    }
                 });
-            } finally {
-                if (connection != null) connection.disconnect();
             }
         });
     }
@@ -204,16 +264,17 @@ public class MainActivity extends Activity {
         String query = searchBox == null ? "" : searchBox.getText().toString().trim().toLowerCase(Locale.ROOT);
         int shown = 0;
         for (JSONObject post : posts) {
-            String title = clean(post.optJSONObject("title"), "rendered");
-            String excerpt = clean(post.optJSONObject("excerpt"), "rendered");
-            String combined = (title + " " + excerpt).toLowerCase(Locale.ROOT);
+            String title = post.optString("titleText", "Untitled article");
+            String excerpt = post.optString("excerptText", "");
+            String category = post.optString("categoryText", "");
+            String combined = (title + " " + excerpt + " " + category).toLowerCase(Locale.ROOT);
             if (!query.isEmpty() && !combined.contains(query)) continue;
             if (!activeFilter.equals("All") && !combined.contains(activeFilter.toLowerCase(Locale.ROOT))) continue;
             addPostCard(post, title, excerpt);
             shown++;
         }
         if (shown == 0) {
-            TextView empty = text(posts.isEmpty() ? "No published posts were returned by the WordPress site yet." : "No matching articles. Try another search.", 14, Color.DKGRAY, false);
+            TextView empty = text(posts.isEmpty() ? "No published posts were returned. Please use Refresh to retry." : "No matching articles. Try another search or category.", 14, Color.DKGRAY, false);
             empty.setPadding(0, 18, 0, 10);
             content.addView(empty);
         }
@@ -224,6 +285,10 @@ public class MainActivity extends Activity {
         return android.text.Html.fromHtml(object.optString(key, ""), android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim();
     }
 
+    private String plain(String value) {
+        return android.text.Html.fromHtml(value == null ? "" : value, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim();
+    }
+
     private void addPostCard(JSONObject post, String title, String excerpt) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -232,15 +297,22 @@ public class MainActivity extends Activity {
         card.setElevation(2);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.bottomMargin = 12;
-        TextView heading = text(title, 17, NAVY, true);
-        TextView summary = text(excerpt, 13, Color.DKGRAY, false);
-        summary.setMaxLines(3);
+        String date = post.optString("dateText", "");
+        if (date.length() >= 10) date = date.substring(0, 10);
+        if (!date.isEmpty()) {
+            TextView dateView = text(date, 11, BLUE, true);
+            dateView.setPadding(0, 0, 0, 6);
+            card.addView(dateView);
+        }
+        TextView heading = text(plain(title), 17, NAVY, true);
+        TextView summary = text(plain(excerpt), 13, Color.DKGRAY, false);
+        summary.setMaxLines(4);
         summary.setPadding(0, 8, 0, 10);
         TextView read = text("READ ARTICLE  →", 12, BLUE, true);
         card.addView(heading);
-        card.addView(summary);
+        if (!excerpt.trim().isEmpty()) card.addView(summary);
         card.addView(read);
-        card.setOnClickListener(v -> openArticle(post.optString("link", SITE)));
+        card.setOnClickListener(v -> openArticle(post.optString("articleUrl", SITE)));
         content.addView(card, params);
     }
 
