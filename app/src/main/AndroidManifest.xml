@@ -3,8 +3,8 @@
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:label="@string/app_name"
-        android:icon="@drawable/ic_fitech"
-        android:roundIcon="@drawable/ic_fitech"
+        android:icon="@drawable/fitech_logo"
+        android:roundIcon="@drawable/fitech_logo"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
