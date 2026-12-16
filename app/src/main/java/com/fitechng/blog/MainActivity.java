@@ -109,6 +109,7 @@ public class MainActivity extends Activity {
         nav.setBackgroundColor(Color.rgb(13, 18, 40));
         navButton(nav, "⌂\nHome", this::showHome);
         navButton(nav, "▤\nArticles", this::showArticles);
+        navButton(nav, "✦\nFitech AI", this::showAI);
         navButton(nav, "▣\nServices", this::showServices);
         navButton(nav, "◎\nAbout", this::showAbout);
         navButton(nav, "♙\nContact", this::showContact);
@@ -131,6 +132,15 @@ public class MainActivity extends Activity {
         TextView intro = text("Technology, AI and cybersecurity insights from Fitech Nig Ltd.", 13, Color.rgb(190, 202, 222), false);
         intro.setPadding(0, 6, 0, 15);
         content.addView(intro);
+
+        TextView aiCard = text("✦  MEET FITTECH AI  →\\nChat with Fitech’s intelligent assistant for technology guidance and service enquiries.", 14, Color.WHITE, true);
+        aiCard.setLineSpacing(5, 1f);
+        aiCard.setPadding(16, 16, 16, 16);
+        aiCard.setBackground(rounded(Color.rgb(25, 105, 125), 18));
+        aiCard.setOnClickListener(v -> showAI());
+        LinearLayout.LayoutParams aiParams = new LinearLayout.LayoutParams(-1, -2);
+        aiParams.bottomMargin = 16;
+        content.addView(aiCard, aiParams);
 
         searchBox = new EditText(this);
         searchBox.setSingleLine(true);
@@ -165,6 +175,19 @@ public class MainActivity extends Activity {
         loadingMessage.setPadding(0, 10, 0, 10);
         content.addView(loadingMessage);
         if (posts.isEmpty()) loadPosts(); else renderPosts();
+    }
+
+    private void showAI() {
+        frame("Fitech AI Assistant");
+        TextView heading = text("Meet Fitech AI", 24, Color.WHITE, true);
+        content.addView(heading);
+        TextView description = text("Your intelligent Fitech assistant for technology questions, service information and enquiries.", 13, Color.rgb(195, 207, 226), false);
+        description.setPadding(0, 6, 0, 14);
+        content.addView(description);
+        WebView web = createWebView();
+        web.setBackgroundColor(BG);
+        content.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        web.loadUrl("https://fitech-ai.fitechbot1.workers.dev/");
     }
 
     private void showArticles() {
