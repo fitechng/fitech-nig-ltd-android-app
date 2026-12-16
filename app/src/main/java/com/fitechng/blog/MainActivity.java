@@ -186,7 +186,7 @@ public class MainActivity extends Activity {
         content.addView(description);
         WebView web = createWebView();
         web.setBackgroundColor(BG);
-        content.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        content.addView(web, new LinearLayout.LayoutParams(-1, 680));
         web.loadUrl("https://fitech-ai.fitechbot1.workers.dev/");
     }
 
