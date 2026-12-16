@@ -133,7 +133,7 @@ public class MainActivity extends Activity {
         intro.setPadding(0, 6, 0, 15);
         content.addView(intro);
 
-        TextView aiCard = text("✦  MEET FITTECH AI  →\\nChat with Fitech’s intelligent assistant for technology guidance and service enquiries.", 14, Color.WHITE, true);
+        TextView aiCard = text("✦  MEET FITECH AI  →\\nChat with Fitech’s intelligent assistant for technology guidance and service enquiries.", 14, Color.WHITE, true);
         aiCard.setLineSpacing(5, 1f);
         aiCard.setPadding(16, 16, 16, 16);
         aiCard.setBackground(rounded(Color.rgb(25, 105, 125), 18));
